@@ -26,6 +26,7 @@ public final class CrabTrackerLogicTest
 		pendingExpires();
 		unknownTrapFallsBackToInventorySpecies();
 		duplicateClickIsDeduplicated();
+		sharedFullTrapIdDifferentLocationsNotDeduplicated();
 		multiplePendingClicksMatchSeparately();
 		baselineFirstInventoryChangeIgnored();
 		hunterProgressAndCatchesToNextLevel();
@@ -180,6 +181,30 @@ public final class CrabTrackerLogicTest
 		clock.advance(500L);
 		check(logic.onInventoryChanged(1, 0, 0).equals(List.of(CrabSpecies.RED)), "duplicate click one catch");
 		check(logic.onInventoryChanged(2, 0, 0).isEmpty(), "second crab not double counted");
+	}
+
+	private static void sharedFullTrapIdDifferentLocationsNotDeduplicated()
+	{
+		FakeClock clock = new FakeClock(7_500_000L);
+		CrabTrackerLogic logic = new CrabTrackerLogic(5_000L, clock);
+		logic.setLoggedIn(true);
+		logic.setInventoryBaseline(0, 0, 0);
+		// Full Red crab traps all share object ID 58908; two different traps clicked rapidly must
+		// each keep their own pending catch.
+		logic.onMenuOptionClicked("Empty", "Crab trap (full)", 58908, locationKey(100, 200));
+		clock.advance(120L);
+		logic.onMenuOptionClicked("Empty", "Crab trap (full)", 58908, locationKey(101, 200));
+		check(logic.pendingCount() == 2, "different trap locations both queued");
+		clock.advance(600L);
+		List<CrabSpecies> caught = logic.onInventoryChanged(2, 0, 0);
+		check(caught.size() == 2, "two crabs credited from shared trap id");
+		check(logic.sessionTotal() == 2L, "two catches from different red traps");
+		check(logic.pendingCount() == 0, "both shared-id pending clicks consumed");
+	}
+
+	private static long locationKey(int sceneX, int sceneY)
+	{
+		return ((long) sceneX << 32) | (sceneY & 0xFFFFFFFFL);
 	}
 
 	private static void multiplePendingClicksMatchSeparately()

@@ -2,6 +2,14 @@
 
 All notable changes to Crab Tracker are documented here.
 
+## 1.0.1 — 2026-12-22
+
+### Fixed
+
+- Duplicate-click suppression is scoped to the clicked trap's scene location, so two different
+  traps that share a full-trap object ID (for example two full Red traps both reporting `58908`)
+  clicked within 350 ms are each counted instead of the second being merged into the first.
+
 ## 1.0.0 — 2026-12-22
 
 ### Added

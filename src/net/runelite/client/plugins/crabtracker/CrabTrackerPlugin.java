@@ -96,7 +96,10 @@ public class CrabTrackerPlugin extends Plugin
 			CrabTrackerLogic current = logic;
 			if (current != null)
 			{
-				current.onMenuOptionClicked(e.getMenuOption(), e.getMenuTarget(), e.getId());
+				// Param0/param1 are the clicked object's scene location for game-object actions; include
+				// them so rapid Empty clicks on two traps sharing a full-trap object ID are not merged.
+				long locationKey = ((long) e.getParam0() << 32) | (e.getParam1() & 0xFFFFFFFFL);
+				current.onMenuOptionClicked(e.getMenuOption(), e.getMenuTarget(), e.getId(), locationKey);
 			}
 		}, 0);
 		inventorySub = eventBus.register(ItemContainerChanged.class, this::onItemContainerChanged, 0);

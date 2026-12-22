@@ -100,6 +100,16 @@ final class CrabTrackerLogic
 	 */
 	synchronized boolean onMenuOptionClicked(String option, String target, int objectId)
 	{
+		return onMenuOptionClicked(option, target, objectId, Long.MIN_VALUE);
+	}
+
+	/**
+	 * Records a click that may fill a pending catch, using the trap's scene location to tell two
+	 * different traps sharing a full-trap object ID apart. Only a repeat click on the same object
+	 * at the same location inside {@link #DUPLICATE_CLICK_WINDOW_MS} is treated as a duplicate.
+	 */
+	synchronized boolean onMenuOptionClicked(String option, String target, int objectId, long trapLocationKey)
+	{
 		if (!CrabSpecies.isFullTrapEmptyClick(option, target, objectId))
 		{
 			return false;
@@ -108,12 +118,13 @@ final class CrabTrackerLogic
 		prunePending(now);
 		for (PendingEmpty existing : pending)
 		{
-			if (existing.objectId == objectId && now - existing.atMs <= DUPLICATE_CLICK_WINDOW_MS)
+			if (existing.objectId == objectId && existing.locationKey == trapLocationKey
+				&& now - existing.atMs <= DUPLICATE_CLICK_WINDOW_MS)
 			{
 				return true;
 			}
 		}
-		pending.addLast(new PendingEmpty(now, objectId, CrabSpecies.fromFullTrapObjectId(objectId)));
+		pending.addLast(new PendingEmpty(now, objectId, trapLocationKey, CrabSpecies.fromFullTrapObjectId(objectId)));
 		while (pending.size() > MAX_PENDING)
 		{
 			pending.removeFirst();
@@ -419,12 +430,14 @@ final class CrabTrackerLogic
 	{
 		final long atMs;
 		final int objectId;
+		final long locationKey;
 		final CrabSpecies expected;
 
-		PendingEmpty(long atMs, int objectId, CrabSpecies expected)
+		PendingEmpty(long atMs, int objectId, long locationKey, CrabSpecies expected)
 		{
 			this.atMs = atMs;
 			this.objectId = objectId;
+			this.locationKey = locationKey;
 			this.expected = expected;
 		}
 	}

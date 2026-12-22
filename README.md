@@ -42,7 +42,8 @@ current XP/hour and the listed catch XP values; they show `—` until there is a
 Inventory changes outside a pending full-trap click (bank withdrawals, looting, picking up dropped
 crabs, cooking/cutting crabs, etc.) are ignored. If the full-trap object ID identifies the species,
 that species is credited; otherwise the actual crab item that appeared is used. Duplicate clicks on
-the same trap within 350 ms are de-duplicated.
+the same trap location within 350 ms are de-duplicated; two different traps sharing a full-trap
+object ID are tracked separately.
 
 The plugin resets its inventory baseline on login and clears pending clicks on logout/hop; catches
 are counted only from inventory deltas while logged in. XP gained is derived from the fixed catch XP
@@ -70,7 +71,7 @@ The output jar is `crabtracker.jar` (Java 11 bytecode, no dependencies beyond th
 RL=/path/to/runelite.jar ./test.sh
 ```
 
-`test.sh` compiles the plugin and the dependency-free `CrabTrackerLogicTest` (132 checks covering
+`test.sh` compiles the plugin and the dependency-free `CrabTrackerLogicTest` (136 checks covering
 species/item/trap mapping, menu matching, pending/catch accounting, expiry, de-duplication, Hunter
 level/XP math, catches and time to next level, rates, resets, persistence and formatting).
 
