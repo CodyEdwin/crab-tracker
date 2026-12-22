@@ -1,0 +1,4 @@
+crabtracker.jar
+*.class
+build/
+out/
